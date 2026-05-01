@@ -26,10 +26,10 @@ class Produto {
       id: json['id'] ?? 0,
       nome: json['nome'] ?? '',
       categoria: json['categoria'] ?? 0,
-      descricao: json['descricao'] ?? '',
+      descricao: json['descricao_id'] ?? '',
       imagem: json['imagem'] ?? '',
       marca: json['marca'] ?? '',
-      codigoBarras: json['codigoBarras'] ?? '0',
+      codigoBarras: json['codigo_barras'] ?? '0',
       status: json['status'] ?? 1,
     );
   }
@@ -38,12 +38,12 @@ class Produto {
     return {
       'id': id,
       'nome': nome,
-      'categoria': categoria,
+      'categoria_id': categoria,
       'descricao': descricao,
       'imagem': imagem,
       'marca': marca,
-      'codigoBarras': codigoBarras,
-      'status': status,
+      'codigo_barras': codigoBarras,
+      'ativo': status,
     };
   }
 }

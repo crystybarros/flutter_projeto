@@ -2,60 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/model/produto.dart';
 import 'dart:io';
 
-class ProdutoDetalhes extends StatefulWidget {
-  const ProdutoDetalhes({super.key, required this.id, required this.onVoltar});
+class ProdutoDetalhes extends StatelessWidget {
+  const ProdutoDetalhes({
+    super.key,
+    required this.produto,
+    required this.onVoltar,
+  });
 
-  final int id;
+  final Produto produto;
   final VoidCallback onVoltar;
-
-  @override
-  State<ProdutoDetalhes> createState() => _ProdutoDetalhesState();
-}
-
-class _ProdutoDetalhesState extends State<ProdutoDetalhes> {
-  late Produto produto;
-
-  final List<Produto> produtos = [
-    Produto(
-      id: 1,
-      nome: "Arroz Branco",
-      descricao: "Pacote de 5kg de arroz branco",
-      categoria: 1,
-      imagem: "https://exemplo.com/arroz.png",
-      marca: "Marca Boa",
-      peso: "5kg",
-      codigoBarras: "123456789",
-    ),
-    Produto(
-      id: 2,
-      nome: "Feijão Preto",
-      descricao: "Pacote de 1kg de feijão preto",
-      categoria: 1,
-      imagem: "https://exemplo.com/feijao.png",
-      marca: "Marca Forte",
-      peso: "1kg",
-      codigoBarras: "987654321",
-    ),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-
-    produto = produtos.firstWhere(
-      (p) => p.id == widget.id,
-      orElse: () => Produto(
-        id: 0,
-        nome: "Produto não encontrado",
-        descricao: "Nenhuma informação disponível",
-        categoria: 0,
-        imagem: "",
-        marca: "",
-        peso: "",
-        codigoBarras: "",
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +19,7 @@ class _ProdutoDetalhesState extends State<ProdutoDetalhes> {
         title: Text(produto.nome),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: widget.onVoltar,
+          onPressed: onVoltar,
         ),
       ),
       body: Padding(

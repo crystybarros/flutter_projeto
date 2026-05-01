@@ -7,9 +7,13 @@ import 'package:http/http.dart' as http;
 class ProdutosService {
   static const String _baseUrl = 'https://api.liliaborges.com.br/api';
 
+  // =========================
+  // LISTAR PRODUTOS
+  // =========================
   Future<List<Produto>> listarProdutos(String token) async {
+    // Monta a URL: /produtos
     final url = Uri.parse('$_baseUrl/produtos');
-
+    // Faz requisição GET para buscar produtos
     final response = await http.get(
       url,
       headers: {
@@ -17,6 +21,8 @@ class ProdutosService {
         'Content-Type': 'application/json',
       },
     );
+
+    // Se deu certo (status 200 até 299)
     if (response.statusCode >= 200 && response.statusCode < 300) {
       final List<dynamic> produtos = jsonDecode(response.body);
       return produtos.map((item) => Produto.fromJson(item)).toList();
@@ -24,18 +30,23 @@ class ProdutosService {
     return [];
   }
 
-  //Cadastrar produtos
+  /// =========================
+  // CADASTRAR PRODUTO
+  // =========================
   Future<String> cadastrarProdutoComImagem({
     required String token,
+    //required int id,
     required Produto produto,
     File? imagemFile,
   }) async {
-    try{
+    try {
       final url = Uri.parse('$_baseUrl/produtos');
+
+      // Cria requisição do tipo multipart (permite enviar arquivo + dados)
       var request = http.MultipartRequest('POST', url);
       request.headers.addAll({
         'Authorization': 'Bearer $token',
-        'Accept': 'application/json' ,
+        'Accept': 'application/json',
       });
       request.fields['nome'] = produto.nome;
       request.fields['descricao'] = produto.descricao;
@@ -50,15 +61,13 @@ class ProdutosService {
         var length = await imagemFile.length();
 
         var multipartFile = http.MultipartFile(
-          'imagem', 
-          stream, 
-          length, 
-          filename: imagemFile.path
-          .split('/')
-          .last;
-          );
+          'imagem',
+          stream,
+          length,
+          filename: imagemFile.path.split('/').last,
+        );
 
-          request.files.add(multipartFile);
+        request.files.add(multipartFile);
       }
 
       var response = await request.send();
@@ -74,11 +83,14 @@ class ProdutosService {
     }
   }
 
+   // =========================
+  // ATUALIZAR PRODUTO
+  // =========================
   Future<String> atualizarProdutoComImagem({
     required String token,
     required int id,
     required Produto produto,
-    File? imagemFile, 
+    File? imagemFile,
   }) async {
     try {
       final url = Uri.parse('$_baseUrl/produtos/$id');
@@ -88,8 +100,7 @@ class ProdutosService {
       request.headers.addAll({
         'Authorization': 'Bearer $token',
         'Accept': 'application/json',
-    });     
-
+      });
 
       request.fields['nome'] = produto.nome;
       request.fields['descricao'] = produto.descricao;
@@ -104,15 +115,13 @@ class ProdutosService {
         var length = await imagemFile.length();
 
         var multipartFile = http.MultipartFile(
-          'imagem', 
-          stream, 
-          length, 
-          filename: imagemFile.path
-          .split('/')
-          .last,
-          );
+          'imagem',
+          stream,
+          length,
+          filename: imagemFile.path.split('/').last,
+        );
 
-          request.files.add(multipartFile);
+        request.files.add(multipartFile);
       }
 
       var response = await request.send();

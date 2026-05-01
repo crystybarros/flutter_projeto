@@ -14,7 +14,7 @@ class ProdutosScreen extends StatefulWidget {
 
 class _ProdutosScreenState extends State<ProdutosScreen> {
   //========================================================
-  int? produtoSelecionado;
+  Produto? produtoSelecionado;
   final ProdutosService _service = ProdutosService();
   late Future<List<Produto>> _listaProdutos;
 
@@ -54,7 +54,7 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
   Widget build(BuildContext context) {
     if (produtoSelecionado != null) {
       return ProdutoDetalhes(
-        id: produtoSelecionado!,
+        produto: produtoSelecionado!,
         onVoltar: () {
           setState(() {
             produtoSelecionado = null;
@@ -125,7 +125,7 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                     onTap: () => {
                       //produtos_detalhes.dart produtos[index].id
                       setState(() {
-                        produtoSelecionado = produtos[index].id;
+                        produtoSelecionado = produtos[index];
                       }),
                     },
                   ),
@@ -140,7 +140,7 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
         child: Icon(Icons.add),
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => cadastroProduto()),
+          MaterialPageRoute(builder: (context) => CadastroProdutos()),
         ),
       ),
     );

@@ -4,25 +4,26 @@ import 'package:flutter_application_1/services/imagem_service.dart';
 
 class SeletorImagem extends StatelessWidget {
   final File? imagemAtual;
+  final String? imagemExistente;
   final ValueChanged<File> quandoImagemSelecionada;
 
   const SeletorImagem({
     super.key,
     required this.imagemAtual,
     required this.quandoImagemSelecionada,
+    this.imagemExistente,
   });
 
   Future<void> _abrirOpcoes(BuildContext context) async {
     final service = ImagemService();
-    //Opção de selecionar imagem da galeria
-    Future<void> selecionarImagemGaleria(context) async {
+
+    Future<void> selecionarImagemGaleria() async {
       Navigator.pop(context);
       final img = await service.pegarDaGaleria();
       if (img != null) quandoImagemSelecionada(img);
     }
 
-    //quando escolher a camera
-    Future<void> abrirCamera(context) async {
+    Future<void> abrirCamera() async {
       Navigator.pop(context);
       final img = await service.tirarFoto();
       if (img != null) quandoImagemSelecionada(img);
@@ -30,19 +31,18 @@ class SeletorImagem extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
-      builder: (context) => SafeArea(
+      builder: (_) => SafeArea(
         child: Wrap(
-          alignment: WrapAlignment.center,
           children: [
             ListTile(
-              leading: Icon(Icons.camera_alt),
-              title: Text("Camera"),
-              onTap: () async => await abrirCamera(context),
+              leading: const Icon(Icons.camera_alt),
+              title: const Text("Câmera"),
+              onTap: abrirCamera,
             ),
             ListTile(
-              leading: Icon(Icons.photo),
-              title: Text('Galeria'),
-              onTap: () async => await selecionarImagemGaleria(context),
+              leading: const Icon(Icons.photo),
+              title: const Text('Galeria'),
+              onTap: selecionarImagemGaleria,
             ),
           ],
         ),
@@ -52,26 +52,38 @@ class SeletorImagem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ImageProvider? imageProvider;
+
+    if (imagemAtual != null) {
+      imageProvider = FileImage(imagemAtual!);
+    } else if (imagemExistente != null &&
+        imagemExistente!.isNotEmpty &&
+        imagemExistente!.startsWith('http')) {
+      imageProvider = NetworkImage(imagemExistente!);
+    }
+
     return Stack(
       children: [
-        //o primeiro elemento é o fundo
         Container(
           width: double.infinity,
           height: 150,
           decoration: BoxDecoration(
             border: Border.all(color: Colors.blueGrey),
             borderRadius: BorderRadius.circular(8),
-            image: imagemAtual != null
-                ? DecorationImage(image: FileImage(imagemAtual!))
+            image: imageProvider != null
+                ? DecorationImage(image: imageProvider, fit: BoxFit.cover)
                 : null,
           ),
+          child: imageProvider == null
+              ? const Center(child: Text("Nenhuma imagem selecionada"))
+              : null,
         ),
         Positioned(
           bottom: 0,
           right: 0,
           child: IconButton(
             onPressed: () => _abrirOpcoes(context),
-            icon: Icon(Icons.edit),
+            icon: const Icon(Icons.edit),
           ),
         ),
       ],
